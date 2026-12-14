@@ -27,8 +27,11 @@ namespace uhr.info.detector
         private string nenchoVersion;
         private int customizeFileCount;
         private List<string> mergeFiles;
+        private List<string> customizedFiles;
+        private bool includeCustomized;
+        private bool includeMerge;
 
-        public frmReport(string orgName, string fwVersion, string coreVersion, string salaryVersion, string shoteateVersion, string nenchoVersion, int customizeFileCount, List<string> mergeFiles)
+        public frmReport(string orgName, string fwVersion, string coreVersion, string salaryVersion, string shoteateVersion, string nenchoVersion, int customizeFileCount, List<string> mergeFiles, bool includeCustomized, bool includeMerge, List<string> customizedFiles)
         {
             InitializeComponent();
             this.orgName = orgName;
@@ -39,6 +42,9 @@ namespace uhr.info.detector
             this.nenchoVersion = nenchoVersion;
             this.customizeFileCount = customizeFileCount;
             this.mergeFiles = mergeFiles;
+            this.includeCustomized = includeCustomized;
+            this.includeMerge = includeMerge;
+            this.customizedFiles = customizedFiles;
 
             var mergeFileDisplayItems = BuildMergeFileDisplayItems(mergeFiles);
 
@@ -69,21 +75,37 @@ namespace uhr.info.detector
                 return $"{item.Module} {item.File} ({string.Join(", ", item.Versions)})";
             }
 
-            // 生成RTF报告内容，对所有Unicode字符进行正确转义
-            string report =
-                "{\\rtf1\\ansi\\deff0 " +
-                $"{{\\b {EscapeRtfText(orgName)}}}の調査結果は以下となります：\\line" +
-                "{\\b UHRバージョン：}\\line" +
-                $"　　{{\\b フレームワークバージョン：}} {EscapeRtfText(fwVersion)}\\line" +
-                $"　　{{\\b 共通機能バージョン：}} {EscapeRtfText(coreVersion)}\\line" +
-                $"　　{{\\b 給与明細バージョン：}} {EscapeRtfText(salaryVersion)}\\line" +
-                $"　　{{\\b 諸手当バージョン：}} {EscapeRtfText(shoteateVersion)}\\line" +
-                $"　　{{\\b 年末調整バージョン：}} {EscapeRtfText(nenchoVersion)}\\line" +
-                $"{{\\b カスタマイズファイル：}} {(customizeFileCount > 0 ? customizeFileCount.ToString() : "なし")}\\line" +
-                "{\\b マージが必要ファイル：}\\line　　" +
-                (mergeFileDisplayItems.Count > 0 ? string.Join("\\line　　", mergeFileDisplayItems.Select(x => EscapeRtfText(FormatMergeFileDisplay(x)))) : "なし") +
-                "\\line}";
-            rtbResult.Rtf = report;
+            // 生成RTF报告内容
+            StringBuilder reportBuilder = new StringBuilder();
+            reportBuilder.Append("{\\rtf1\\ansi\\deff0 ");
+            reportBuilder.Append($"{{\\b {EscapeRtfText(orgName)}}}の調査結果は以下となります：\\line");
+            reportBuilder.Append("{\\b UHRバージョン：}\\line");
+            reportBuilder.Append($"　　{{\\b フレームワークバージョン：}} {EscapeRtfText(fwVersion)}\\line");
+            reportBuilder.Append($"　　{{\\b 共通機能バージョン：}} {EscapeRtfText(coreVersion)}\\line");
+            reportBuilder.Append($"　　{{\\b 給与明細バージョン：}} {EscapeRtfText(salaryVersion)}\\line");
+            reportBuilder.Append($"　　{{\\b 諸手当バージョン：}} {EscapeRtfText(shoteateVersion)}\\line");
+            reportBuilder.Append($"　　{{\\b 年末調整バージョン：}} {EscapeRtfText(nenchoVersion)}\\line");
+
+            if (includeCustomized)
+            {
+                reportBuilder.Append($"{{\\b カスタマイズファイル：}} {(customizeFileCount > 0 ? customizeFileCount.ToString() : "なし")}");
+                if (customizedFiles != null && customizedFiles.Count > 0)
+                {
+                    reportBuilder.Append("\\line　　");
+                    reportBuilder.Append(string.Join("\\line　　", customizedFiles.Select(EscapeRtfText)));
+                }
+                reportBuilder.Append("\\line");
+            }
+
+            if (includeMerge)
+            {
+                reportBuilder.Append("{\\b マージが必要ファイル：}\\line　　");
+                reportBuilder.Append(mergeFileDisplayItems.Count > 0 ? string.Join("\\line　　", mergeFileDisplayItems.Select(x => EscapeRtfText(FormatMergeFileDisplay(x)))) : "なし");
+                reportBuilder.Append("\\line");
+            }
+
+            reportBuilder.Append("}");
+            rtbResult.Rtf = reportBuilder.ToString();
         }
 
         private void cmdCopyReturn_Click(object sender, EventArgs e)
@@ -96,17 +118,34 @@ namespace uhr.info.detector
             }
 
             // 生成HTML正文
-            string htmlBody = $@"
-<b>{orgName}</b>の調査結果は以下となります：<br>
-<b>UHRバージョン：</b><br>
-　　<b>　　フレームワークバージョン：</b> {fwVersion}<br>
-　　<b>　　共通機能バージョン：</b> {coreVersion}<br>
-　　<b>　　給与明細バージョン：</b> {salaryVersion}<br>
-　　<b>　　諸手当バージョン：</b> {shoteateVersion}<br>
-　　<b>　　年末調整バージョン：</b> {nenchoVersion}<br>
-<b>カスタマイズファイル：</b> {(customizeFileCount > 0 ? customizeFileCount.ToString() : "なし")}<br>
-<b>マージが必要ファイル：</b><br>　　{(mergeFileDisplayItems.Count > 0 ? string.Join("<br>　　", mergeFileDisplayItems.Select(FormatMergeFileDisplay)) : "なし")}
-";
+            StringBuilder htmlBuilder = new StringBuilder();
+            htmlBuilder.Append($"<b>{orgName}</b>の調査結果は以下となります：<br>");
+            htmlBuilder.Append("<b>UHRバージョン：</b><br>");
+            htmlBuilder.Append($"　　<b>　　フレームワークバージョン：</b> {fwVersion}<br>");
+            htmlBuilder.Append($"　　<b>　　共通機能バージョン：</b> {coreVersion}<br>");
+            htmlBuilder.Append($"　　<b>　　給与明細バージョン：</b> {salaryVersion}<br>");
+            htmlBuilder.Append($"　　<b>　　諸手当バージョン：</b> {shoteateVersion}<br>");
+            htmlBuilder.Append($"　　<b>　　年末調整バージョン：</b> {nenchoVersion}<br>");
+
+            if (includeCustomized)
+            {
+                htmlBuilder.Append($"<b>カスタマイズファイル：</b> {(customizeFileCount > 0 ? customizeFileCount.ToString() : "なし")}");
+                if (customizedFiles != null && customizedFiles.Count > 0)
+                {
+                    htmlBuilder.Append("<br>　　");
+                    htmlBuilder.Append(string.Join("<br>　　", customizedFiles));
+                }
+                htmlBuilder.Append("<br>");
+            }
+
+            if (includeMerge)
+            {
+                htmlBuilder.Append("<b>マージが必要ファイル：</b><br>　　");
+                htmlBuilder.Append(mergeFileDisplayItems.Count > 0 ? string.Join("<br>　　", mergeFileDisplayItems.Select(FormatMergeFileDisplay)) : "なし");
+                htmlBuilder.Append("<br>");
+            }
+
+            string htmlBody = htmlBuilder.ToString();
 
             // 标准HTML剪贴板格式
             string htmlTemplate = 

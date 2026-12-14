@@ -2392,11 +2392,15 @@ namespace uhr.info.detector
             }
             // lblCustomizedFileCountが空の場合、カスタマイズファイルがないことを示し、countは0とする
 
+            var customizedFiles = new List<string>();
+            foreach (var item in lstCustomizedFile.Items)
+                customizedFiles.Add(item.ToString());
+
             var mergeFiles = new List<string>();
             foreach (var item in lstMergeNeedsFile.Items)
                 mergeFiles.Add(item.ToString());
             // レポートウィンドウを開く
-            using (var dlg = new frmReport(orgName, fwVersion, coreVersion, salaryVersion, shoteateVersion, nenchoVersion, customizeFileCount, mergeFiles))
+            using (var dlg = new frmReport(orgName, fwVersion, coreVersion, salaryVersion, shoteateVersion, nenchoVersion, customizeFileCount, mergeFiles, chkIncludeCustomized.Checked, chkIncludeMerge.Checked, customizedFiles))
             {
                 dlg.ShowDialog(this);
             }

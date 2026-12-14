@@ -29,6 +29,8 @@ namespace uhr.info.detector
         private void InitializeComponent()
         {
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(frmMain));
+            this.chkIncludeCustomized = new System.Windows.Forms.CheckBox();
+            this.chkIncludeMerge = new System.Windows.Forms.CheckBox();
             this.statusStrip1 = new System.Windows.Forms.StatusStrip();
             this.tslStatus = new System.Windows.Forms.ToolStripStatusLabel();
             this.txtOrgFilter = new System.Windows.Forms.TextBox();
@@ -279,6 +281,8 @@ namespace uhr.info.detector
             this.grpCustomizedInfo.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
             | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
+            this.grpCustomizedInfo.Controls.Add(this.chkIncludeMerge);
+            this.grpCustomizedInfo.Controls.Add(this.chkIncludeCustomized);
             this.grpCustomizedInfo.Controls.Add(this.txtLastUpdatedInfo);
             this.grpCustomizedInfo.Controls.Add(this.tblLastUpdatedInfo);
             this.grpCustomizedInfo.Controls.Add(this.cmdMergeFilePrepare);
@@ -310,6 +314,28 @@ namespace uhr.info.detector
             this.tblLastUpdatedInfo.Size = new System.Drawing.Size(77, 12);
             this.tblLastUpdatedInfo.TabIndex = 10;
             this.tblLastUpdatedInfo.Text = "最後更新情報";
+            // 
+            // chkIncludeCustomized
+            // 
+            this.chkIncludeCustomized.AutoSize = true;
+            this.chkIncludeCustomized.Location = new System.Drawing.Point(701, 106);
+            this.chkIncludeCustomized.Name = "chkIncludeCustomized";
+            this.chkIncludeCustomized.Size = new System.Drawing.Size(96, 16);
+            this.chkIncludeCustomized.TabIndex = 12;
+            this.chkIncludeCustomized.Text = "レポートに出力";
+            this.chkIncludeCustomized.UseVisualStyleBackColor = true;
+            // 
+            // chkIncludeMerge
+            // 
+            this.chkIncludeMerge.AutoSize = true;
+            this.chkIncludeMerge.Checked = true;
+            this.chkIncludeMerge.CheckState = System.Windows.Forms.CheckState.Checked;
+            this.chkIncludeMerge.Location = new System.Drawing.Point(701, 251);
+            this.chkIncludeMerge.Name = "chkIncludeMerge";
+            this.chkIncludeMerge.Size = new System.Drawing.Size(96, 16);
+            this.chkIncludeMerge.TabIndex = 13;
+            this.chkIncludeMerge.Text = "レポートに出力";
+            this.chkIncludeMerge.UseVisualStyleBackColor = true;
             // 
             // cmdMergeFilePrepare
             // 
@@ -592,6 +618,8 @@ namespace uhr.info.detector
         private System.Windows.Forms.Label tblLastUpdatedInfo;
         private System.Windows.Forms.Label lblShoteate;
         private System.Windows.Forms.ComboBox cboShoteateTargetVersion;
+        private System.Windows.Forms.CheckBox chkIncludeCustomized;
+        private System.Windows.Forms.CheckBox chkIncludeMerge;
     }
 }
 

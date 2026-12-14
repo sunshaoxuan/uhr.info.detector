@@ -123,5 +123,90 @@ namespace uhr.info.detector
             Debug.WriteLine($"{moduleName}マッチなし: {targetVersion}");
             return -1;
         }
+
+        /// <summary>
+        /// FUNCTIONVER文字列からバージョン番号（x.x または x.x.x 形式）を抽出
+        /// 例: "Core_V2.1.1" -> "2.1.1", "Salary_V2.11" -> "2.11", "Shoteate_V2.9.3.現況確認" -> "2.9.3"
+        /// </summary>
+        /// <param name="functionVer">FUNCTIONVER文字列</param>
+        /// <returns>抽出されたバージョン番号、見つからない場合は空文字列</returns>
+        public static string ExtractVersionFromTail(string functionVer)
+        {
+            if (string.IsNullOrEmpty(functionVer))
+                return string.Empty;
+
+            // "V" の後の部分を探す（例: "Core_V2.1.1" -> "2.1.1"）
+            int vIndex = functionVer.LastIndexOf('V');
+            if (vIndex == -1 || vIndex == functionVer.Length - 1)
+                return string.Empty;
+
+            // "V" の後の文字列を取得
+            string afterV = functionVer.Substring(vIndex + 1);
+
+            // バージョン番号部分を抽出（数字とドットのみ）
+            var versionBuilder = new System.Text.StringBuilder();
+            bool hasDigit = false;
+            int dotCount = 0;
+
+            foreach (char c in afterV)
+            {
+                if (char.IsDigit(c))
+                {
+                    versionBuilder.Append(c);
+                    hasDigit = true;
+                }
+                else if (c == '.' && hasDigit)
+                {
+                    versionBuilder.Append(c);
+                    dotCount++;
+                    hasDigit = false; // 次の数字を待つ
+                }
+                else
+                {
+                    // 数字でもドットでもない文字に遭遇したら終了
+                    break;
+                }
+            }
+
+            // 末尾のドットを削除
+            string version = versionBuilder.ToString().TrimEnd('.');
+
+            // x.x または x.x.x 形式を検証
+            string[] parts = version.Split('.');
+            if (parts.Length >= 2 && parts.Length <= 3 && parts.All(p => !string.IsNullOrEmpty(p)))
+            {
+                return version;
+            }
+
+            return string.Empty;
+        }
+
+        /// <summary>
+        /// FUNCTIONVER リストから指定したプレフィックスで始まるバージョンをフィルタリングし、
+        /// 最大のバージョン番号を持つものを返す
+        /// </summary>
+        /// <param name="functionVersions">FUNCTIONVER のリスト</param>
+        /// <param name="prefix">プレフィックス（例: "Core", "Salary", "Nencho", "Shoteate"）</param>
+        /// <returns>最大のバージョン番号、見つからない場合は空文字列</returns>
+        public static string GetMaxVersionByPrefix(List<string> functionVersions, string prefix)
+        {
+            if (functionVersions == null || functionVersions.Count == 0 || string.IsNullOrEmpty(prefix))
+                return string.Empty;
+
+            // プレフィックスでフィルタリング
+            var matchedVersions = functionVersions
+                .Where(fv => fv.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+                .Select(fv => ExtractVersionFromTail(fv))
+                .Where(v => !string.IsNullOrEmpty(v))
+                .Distinct()
+                .ToList();
+
+            if (matchedVersions.Count == 0)
+                return string.Empty;
+
+            // バージョン番号でソートし、最大のものを返す
+            matchedVersions.Sort(CompareVersionStringSmartAsc);
+            return matchedVersions[matchedVersions.Count - 1]; // 昇順ソートなので最後の要素が最大
+        }
     }
 }
